@@ -2,6 +2,8 @@ import pandas as pd
 from fpdf import FPDF
 import os
 
+import utils.transport
+import utils.session
 # --- CONFIGURATION ---
 RESULT_FILE = "warder.xlsx"
 MARKS_FILE = "numbersofwarder.xlsx"
