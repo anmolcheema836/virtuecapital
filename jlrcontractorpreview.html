@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JLR Contractors — Architectural Construction &amp; Millwork | Est. 1912</title>
+  <meta name="description" content="JLR Contractors — Over 100 years of custom residential, commercial, public works, and in-house architectural woodworking in Utah Valley. Est. 1912." />
+
+  <!-- Brand Book Font: Kollectif + Fallbacks (Plus Jakarta Sans, JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.cdnfonts.com/css/kollectif" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Official JLR Brand Book Design Tokens -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            jlr: {
+              green: '#006838',      // Primary JLR Green
+              light: '#009444',      // Alternate JLR Light Green
+              dark: '#004B28',       // Deep shade for borders/hover contrast
+              midnight: '#3F4962',   // Alternate Midnight Blue (RGB 63, 73, 98)
+              steel: '#A0A3A5',      // Alternate Steel Gray
+              black: '#000000',      // Primary Black
+              surface: '#0C0E0D',    // Elevated dark card surface
+              white: '#FFFFFF',      // Primary White
+              offwhite: '#F4F5F5',   // Light neutral section surface
+            },
+          },
+          fontFamily: {
+            brand: ['"Kollectif"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['"Kollectif"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons, GSAP & Lenis CDNs -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+  <style>
+    :root {
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html {
+      background-color: #000000;
+      color: #FFFFFF;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: 'Kollectif', 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+    /* Subtle Global Film Grain Overlay */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .blueprint-grid-dark {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 88px 88px;
+    }
+    .blueprint-grid-light {
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
+      background-size: 88px 88px;
+    }
+
+    /* Hero Background Variants: Brand Book Black (#000000) vs JLR Green (#006838) */
+    #hero {
+      transition: background-color 0.55s var(--ease-expo);
+    }
+    #hero[data-hero-bg="black"] { background-color: #000000; }
+    #hero[data-hero-bg="green"] { background-color: #006838; }
+    #hero[data-hero-bg="green"] .hero-ambient-a { background-color: rgba(0, 148, 68, 0.45); }
+    #hero[data-hero-bg="green"] .hero-ambient-b { background-color: rgba(0, 0, 0, 0.35); }
+    #hero[data-hero-bg="green"] .hero-accent-text { color: #FFFFFF; opacity: 0.92; }
+
+    /* Nav Link Dot Indicator */
+    .nav-dot-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-dot-link::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background-color: #009444;
+      transform: scale(0);
+      opacity: 0;
+      transition: transform 0.35s var(--ease-expo), opacity 0.35s var(--ease-expo);
+    }
+    .nav-dot-link:hover::before,
+    .nav-dot-link.active::before {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .nav-scrolled {
+      background-color: rgba(0, 0, 0, 0.9) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    .line-mask {
+      overflow: hidden;
+      display: block;
+      padding-top: 0.04em;
+      padding-bottom: 0.12em;
+      margin-bottom: -0.12em;
+    }
+
+    /* Custom Scrollbar for Drawers & Modals */
+    .custom-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 148, 68, 0.55) rgba(255, 255, 255, 0.06);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(0, 148, 68, 0.55);
+      border-radius: 9999px;
+    }
+
+    /* =================================================================== */
+    /* HERO INTERACTIVE DEPARTMENT DISPLAYS (3 COMPARISON LAYOUTS)         */
+    /* =================================================================== */
+    .dept-bar {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: flex-grow 0.75s var(--ease-expo), border-color 0.35s ease, background-color 0.4s ease;
+    }
+    .dept-bar .dept-img {
+      transition: transform 0.95s var(--ease-expo), filter 0.6s ease, opacity 0.5s ease;
+    }
+    .dept-bar .dept-expand-body {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(10px);
+      transition: max-height 0.55s var(--ease-expo), opacity 0.4s ease, transform 0.55s var(--ease-expo);
+    }
+    .dept-bar.is-expanded .dept-expand-body {
+      max-height: 180px;
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 0.1s;
+    }
+
+    /* OPTION 1: Horizontal Full-Bleed Photo Bars (Stacked) */
+    #hero-departments[data-layout="h-full"] {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 560px;
+    }
+    #hero-departments[data-layout="h-full"] .dept-bar {
+      flex: 1 1 0%;
+      min-height: 76px;
+    }
+    #hero-departments[data-layout="h-full"].has-active .dept-bar {
+      flex: 0.72 1 0%;
+    }
+    #hero-departments[data-layout="h-full"].has-active .dept-bar.is-expanded {
+      flex: 3.35 1 0%;
+    }
+    #hero-departments[data-layout="h-full"] .dept-bar .dept-img-wrap {
+      position: absolute;
+      inset: 0;
+    }
+    #hero-departments[data-layout="h-full"] .dept-bar .dept-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.66);
+    }
+    #hero-departments[data-layout="h-full"] .dept-bar.is-expanded .dept-img {
+      transform: scale(1.04);
+      filter: brightness(0.95);
+    }
+    #hero-departments[data-layout="h-full"] .dept-vertical-label { display: none; }
+    #hero-departments[data-layout="h-full"] .dept-content {
+      position: relative;
+      z-index: 10;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px 22px;
+    }
+
+    /* OPTION 2: Horizontal Split Editorial Bars (Text Left + Expanding Photo Right) */
+    #hero-departments[data-layout="h-split"] {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 560px;
+    }
+    #hero-departments[data-layout="h-split"] .dept-bar {
+      flex: 1 1 0%;
+      min-height: 78px;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      background-color: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(12px);
+    }
+    #hero-departments[data-layout="h-split"].has-active .dept-bar {
+      flex: 0.72 1 0%;
+    }
+    #hero-departments[data-layout="h-split"].has-active .dept-bar.is-expanded {
+      flex: 3.35 1 0%;
+      background-color: rgba(12, 14, 13, 0.94);
+    }
+    #hero-departments[data-layout="h-split"] .dept-scrim { display: none; }
+    #hero-departments[data-layout="h-split"] .dept-vertical-label { display: none; }
+    #hero-departments[data-layout="h-split"] .dept-content {
+      position: relative;
+      z-index: 10;
+      flex: 1 1 52%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16px 20px;
+    }
+    #hero-departments[data-layout="h-split"] .dept-img-wrap {
+      position: relative;
+      flex: 0 0 38%;
+      overflow: hidden;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      transition: flex-basis 0.75s var(--ease-expo);
+    }
+    #hero-departments[data-layout="h-split"] .dept-bar.is-expanded .dept-img-wrap {
+      flex-basis: 50%;
+    }
+    #hero-departments[data-layout="h-split"] .dept-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.8);
+    }
+    #hero-departments[data-layout="h-split"] .dept-bar.is-expanded .dept-img {
+      transform: scale(1.05);
+      filter: brightness(1);
+    }
+
+    /* OPTION 3: Vertical Expanding Columns */
+    #hero-departments[data-layout="v-cols"] {
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+      height: 560px;
+    }
+    #hero-departments[data-layout="v-cols"] .dept-bar {
+      flex: 1 1 0%;
+      min-width: 68px;
+    }
+    #hero-departments[data-layout="v-cols"].has-active .dept-bar {
+      flex: 0.72 1 0%;
+    }
+    #hero-departments[data-layout="v-cols"].has-active .dept-bar.is-expanded {
+      flex: 3.35 1 0%;
+    }
+    #hero-departments[data-layout="v-cols"] .dept-bar .dept-img-wrap {
+      position: absolute;
+      inset: 0;
+    }
+    #hero-departments[data-layout="v-cols"] .dept-bar .dept-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.72);
+    }
+    #hero-departments[data-layout="v-cols"] .dept-bar.is-expanded .dept-img {
+      transform: scale(1.04);
+      filter: brightness(0.95);
+    }
+    #hero-departments[data-layout="v-cols"] .dept-content {
+      position: relative;
+      z-index: 10;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    #hero-departments[data-layout="v-cols"] .dept-bar.is-expanded .dept-content {
+      opacity: 1;
+      pointer-events: auto;
+      transition-delay: 0.14s;
+    }
+    #hero-departments[data-layout="v-cols"] .dept-vertical-label {
+      display: flex;
+      transition: opacity 0.25s ease;
+    }
+    #hero-departments[data-layout="v-cols"] .dept-bar.is-expanded .dept-vertical-label {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 639px) {
+      #hero-departments[data-layout="v-cols"] {
+        flex-direction: column;
+        height: 540px;
+      }
+      #hero-departments[data-layout="v-cols"] .dept-vertical-label { display: none; }
+      #hero-departments[data-layout="v-cols"] .dept-content {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #hero-departments[data-layout="h-split"] .dept-img-wrap { flex-basis: 34%; }
+    }
+
+    /* Infinite Architectural Marquee Ticker */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 38s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+
+    /* Minimal Bottom-Border Studio Inputs */
+    .studio-input {
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.24);
+      border-radius: 0;
+      transition: border-color 0.35s ease;
+    }
+    .studio-input:focus {
+      outline: none;
+      border-bottom-color: #006838;
+    }
+    .studio-input.has-error { border-bottom-color: #B91C1C; }
+
+    /* Drawer & Modal Transitions */
+    .overlay-shell {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s var(--ease-expo);
+    }
+    .overlay-shell.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .slide-drawer {
+      transform: translateX(100%);
+      transition: transform 0.6s var(--ease-expo);
+    }
+    .overlay-shell.open .slide-drawer { transform: translateX(0); }
+    .scale-modal {
+      transform: translateY(24px) scale(0.97);
+      opacity: 0;
+      transition: transform 0.55s var(--ease-expo), opacity 0.45s ease;
+    }
+    .overlay-shell.open .scale-modal {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    ::selection {
+      background-color: #009444;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+
+<body class="bg-jlr-black text-jlr-white selection:bg-jlr-light selection:text-jlr-white">
+
+  <!-- Global Film Grain Overlay -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Toast Feedback Banner -->
+  <div id="toast-banner" role="status" aria-live="polite" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[90] px-5 py-3 rounded-full bg-jlr-white text-jlr-black border border-jlr-black/15 shadow-2xl flex items-center gap-2.5 text-xs font-mono tracking-wider uppercase opacity-0 pointer-events-none translate-y-4 transition-all duration-500">
+    <i data-lucide="check" stroke-width="1.75" class="w-4 h-4 text-jlr-green"></i>
+    <span id="toast-text">Copied to clipboard</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING CLIENT PREVIEW SWITCHER (3 LAYOUTS x 2 HERO BACKGROUNDS)     -->
+  <!-- ===================================================================== -->
+  <aside id="preview-switcher" aria-label="Homepage Layout & Theme Comparison" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[65] max-w-[96vw]">
+    <div class="flex flex-wrap items-center justify-center gap-2 px-3 py-2 rounded-full bg-jlr-black/92 backdrop-blur-xl border border-jlr-light/45 shadow-2xl text-[10px] font-mono uppercase tracking-[0.14em]">
+      <span class="hidden sm:inline text-jlr-light pl-2 pr-1">Preview:</span>
+      <div class="flex items-center gap-1 bg-jlr-white/10 p-1 rounded-full border border-jlr-white/10">
+        <button type="button" data-set-layout="h-full" class="layout-btn px-2.5 py-1 rounded-full bg-jlr-white text-jlr-black font-semibold transition-all">H-Bars 1</button>
+        <button type="button" data-set-layout="h-split" class="layout-btn px-2.5 py-1 rounded-full text-jlr-white/75 hover:text-jlr-white transition-all">H-Bars 2</button>
+        <button type="button" data-set-layout="v-cols" class="layout-btn px-2.5 py-1 rounded-full text-jlr-white/75 hover:text-jlr-white transition-all">Vertical</button>
+      </div>
+      <span class="h-4 w-px bg-jlr-white/15 hidden sm:inline-block" aria-hidden="true"></span>
+      <div class="flex items-center gap-1 bg-jlr-white/10 p-1 rounded-full border border-jlr-white/10">
+        <button type="button" data-set-bg="black" class="bg-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-jlr-white text-jlr-black font-semibold transition-all">
+          <span class="w-2 h-2 rounded-full bg-jlr-black border border-jlr-steel"></span>Black
+        </button>
+        <button type="button" data-set-bg="green" class="bg-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-jlr-white/75 hover:text-jlr-white transition-all">
+          <span class="w-2 h-2 rounded-full bg-jlr-green border border-jlr-white/50"></span>JLR Green
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- 1. FLOATING GLASSMORPHIC HEADER (BRAND BOOK HORIZONTAL LOCKUP)        -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 lg:px-10 pt-4 pointer-events-none">
+    <div id="floating-nav" class="pointer-events-auto max-w-[1440px] mx-auto px-4 sm:px-6 h-[70px] rounded-full bg-jlr-black/70 backdrop-blur-xl border border-jlr-white/12 flex items-center justify-between gap-4 transition-all duration-500">
+
+      <!-- Official Brand Book Horizontal Logo Lockup -->
+      <a href="#hero" class="flex items-center gap-3 group focus:outline-none">
+        <svg viewBox="0 0 64 42" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-7 sm:h-8 w-auto shrink-0 transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
+          <path d="M5 35L32 8L59 35" stroke="#009444" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path d="M18.5 21.5L32 35L45.5 21.5" stroke="#009444" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter"/>
+        </svg>
+        <span class="flex items-baseline gap-1.5 tracking-[0.14em] uppercase">
+          <span class="font-brand font-bold text-lg sm:text-xl text-jlr-white">JLR</span>
+          <span class="font-brand font-normal text-xs sm:text-sm text-jlr-steel tracking-[0.2em]">CONTRACTORS</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Primary Navigation" class="hidden xl:flex items-center gap-7">
+        <a href="#hero" class="nav-dot-link active text-[11px] font-bold uppercase tracking-[0.18em] text-jlr-white hover:text-jlr-light transition-colors">Home</a>
+        <a href="#hero-departments" class="nav-dot-link text-[11px] font-bold uppercase tracking-[0.18em] text-jlr-white/75 hover:text-jlr-white transition-colors">What We Do</a>
+        <a href="#hero" data-open-portfolio class="nav-dot-link text-[11px] font-bold uppercase tracking-[0.18em] text-jlr-white/75 hover:text-jlr-white transition-colors">Portfolio</a>
+        <a href="#awards" class="nav-dot-link text-[11px] font-bold uppercase tracking-[0.18em] text-jlr-white/75 hover:text-jlr-white transition-colors">Awards</a>
+        <a href="#woodwork" class="nav-dot-link text-[11px] font-bold uppercase tracking-[0.18em] text-jlr-white/75 hover:text-jlr-white transition-colors">JLR Woodwork</a>
+        <a href="#contact" class="nav-dot-link text-[11px] font-bold uppercase tracking-[0.18em] text-jlr-white/75 hover:text-jlr-white transition-colors">Careers</a>
+      </nav>
+
+      <!-- Right Pill CTA & Mobile Trigger -->
+      <div class="flex items-center gap-2.5">
+        <a href="#contact" class="hidden sm:inline-flex items-center gap-2.5 pl-5 pr-4 py-2.5 rounded-full bg-jlr-white text-jlr-black text-[11px] font-bold uppercase tracking-[0.16em] hover:bg-jlr-light hover:text-jlr-white hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out group">
+          <span>Contact Us</span>
+          <span class="w-6 h-6 rounded-full bg-jlr-green text-jlr-white flex items-center justify-center group-hover:bg-jlr-black transition-transform duration-300 ease-out group-hover:translate-x-0.5">
+            <i data-lucide="arrow-up-right" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+          </span>
+        </a>
+
+        <button id="mobile-menu-open" type="button" aria-label="Open menu" aria-expanded="false" class="xl:hidden w-11 h-11 rounded-full border border-jlr-white/20 bg-jlr-surface text-jlr-white flex items-center justify-center hover:border-jlr-light hover:text-jlr-light active:scale-[0.96] transition-all duration-300 ease-out">
+          <i data-lucide="menu" stroke-width="1.5" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-Screen Editorial Mobile Menu Drawer -->
+  <div id="mobile-menu-overlay" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch class="overlay-shell fixed inset-0 z-[70] bg-jlr-black/75 backdrop-blur-md xl:hidden" aria-hidden="true">
+    <div data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch class="slide-drawer absolute inset-y-0 right-0 w-full sm:max-w-md h-[100dvh] max-h-[100dvh] bg-jlr-black border-l border-jlr-white/12 flex flex-col overflow-hidden">
+      <div class="shrink-0 flex items-center justify-between px-6 sm:px-10 py-6 border-b border-jlr-white/10">
+        <span class="inline-flex items-center gap-2.5">
+          <svg viewBox="0 0 64 42" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-auto" aria-hidden="true">
+            <path d="M5 35L32 8L59 35" stroke="#009444" stroke-width="6.5" stroke-linecap="square"/>
+            <path d="M18.5 21.5L32 35L45.5 21.5" stroke="#009444" stroke-width="6.5" stroke-linecap="square"/>
+          </svg>
+          <span class="font-brand font-bold text-lg tracking-[0.14em] text-jlr-white">JLR</span>
+        </span>
+        <button id="mobile-menu-close" type="button" aria-label="Close menu" class="w-11 h-11 rounded-full border border-jlr-white/20 text-jlr-white flex items-center justify-center hover:border-jlr-light hover:text-jlr-light active:scale-[0.96] transition-all duration-300 ease-out">
+          <i data-lucide="x" stroke-width="1.5" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch class="flex-1 min-h-0 overflow-y-auto custom-scroll flex flex-col gap-5 px-6 sm:px-10 py-8">
+        <a href="#hero" class="mobile-link font-brand font-bold text-3xl text-jlr-white hover:text-jlr-light transition-colors">Home</a>
+        <a href="#hero-departments" class="mobile-link font-brand font-bold text-3xl text-jlr-white hover:text-jlr-light transition-colors">What We Do</a>
+        <a href="#hero" data-open-portfolio class="mobile-link font-brand font-bold text-3xl text-jlr-white hover:text-jlr-light transition-colors">Portfolio</a>
+        <a href="#awards" class="mobile-link font-brand font-bold text-3xl text-jlr-white hover:text-jlr-light transition-colors">Awards</a>
+        <a href="#woodwork" class="mobile-link font-brand font-bold text-3xl text-jlr-white hover:text-jlr-light transition-colors">JLR Woodwork</a>
+        <a href="#contact" class="mobile-link font-brand font-bold text-3xl text-jlr-white hover:text-jlr-light transition-colors">Careers</a>
+      </nav>
+
+      <div class="shrink-0 px-6 sm:px-10 py-6 border-t border-jlr-white/10 space-y-4 bg-jlr-black">
+        <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-jlr-steel space-y-1">
+          <p>1052 S 250 E, Provo, UT 84606</p>
+          <p><a href="tel:+18013735642" class="text-jlr-white hover:text-jlr-light transition-colors">801-373-5642</a></p>
+        </div>
+        <a href="#contact" class="mobile-link w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-full bg-jlr-green text-jlr-white text-xs font-bold uppercase tracking-[0.18em] hover:bg-jlr-light transition-all duration-300 ease-out">
+          <span>Contact Us</span>
+          <i data-lucide="arrow-up-right" stroke-width="1.75" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. OPENING SECTION: MAIN MESSAGE + FOUR INTERACTIVE DEPARTMENT BARS   -->
+  <!-- ===================================================================== -->
+  <main>
+    <section id="hero" data-hero-bg="black" class="relative min-h-screen blueprint-grid-dark pt-28 sm:pt-32 pb-12 flex flex-col justify-between overflow-hidden border-b border-jlr-white/10">
+
+      <!-- Ambient Brand Glows -->
+      <div class="hero-ambient-a pointer-events-none absolute -top-40 -left-40 w-[540px] h-[540px] rounded-full bg-jlr-green/30 blur-[140px] transition-colors duration-500" aria-hidden="true"></div>
+      <div class="hero-ambient-b pointer-events-none absolute bottom-0 right-0 w-[440px] h-[440px] rounded-full bg-jlr-midnight/25 blur-[140px] transition-colors duration-500" aria-hidden="true"></div>
+
+      <!-- Main Asymmetric Hero Composition -->
+      <div class="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 my-auto py-6 lg:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
+
+          <!-- Left Column (6 cols): Opening Statement + Craftsmanship Bar -->
+          <div class="lg:col-span-6 flex flex-col justify-between">
+            <!-- Mono Metadata Eyebrow -->
+            <div class="hero-stagger flex flex-wrap items-center gap-3 mb-6">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-jlr-white/20 bg-jlr-black/55 backdrop-blur-md font-mono text-[10px] uppercase tracking-[0.22em] text-jlr-white">
+                <span class="w-1.5 h-1.5 rounded-full bg-jlr-light"></span>
+                EST. IN 1912 &bull; UTAH VALLEY
+              </span>
+              <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-jlr-white/60">
+                40.2146&deg; N, 111.6494&deg; W
+              </span>
+            </div>
+
+            <!-- Monumental Kollectif Headline -->
+            <h1 class="font-brand font-bold text-[44px] sm:text-[58px] lg:text-[62px] xl:text-[72px] leading-[1.06] tracking-[-0.025em] text-jlr-white mb-6">
+              <span class="line-mask"><span class="hero-line block">One Trusted Name.</span></span>
+              <span class="line-mask"><span class="hero-line hero-accent-text block text-jlr-light">A Legacy of Building.</span></span>
+            </h1>
+
+            <!-- Opening Description -->
+            <div class="hero-stagger max-w-xl">
+              <p class="font-sans text-sm sm:text-base leading-[1.8] text-jlr-white/80 mb-7">
+                From custom homes to community spaces, JLR brings the same century-old commitment to every project we take on.
+              </p>
+
+              <!-- Primary Actions -->
+              <div class="flex flex-wrap items-center gap-3.5 mb-8">
+                <a href="#contact" class="inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-jlr-white text-jlr-black font-bold text-xs uppercase tracking-[0.16em] hover:bg-jlr-light hover:text-jlr-white hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out group">
+                  <span>Start a Project</span>
+                  <i data-lucide="arrow-up-right" stroke-width="1.75" class="w-4 h-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5"></i>
+                </a>
+
+                <button type="button" data-open-portfolio class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-jlr-white/30 bg-jlr-black/30 text-jlr-white font-bold text-xs uppercase tracking-[0.16em] hover:border-jlr-light hover:bg-jlr-black/60 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out">
+                  <i data-lucide="layers" stroke-width="1.5" class="w-4 h-4"></i>
+                  <span>Selected Works</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Retained Craftsmanship Statement Bar -->
+            <div class="hero-stagger max-w-xl p-4 sm:p-5 rounded-xl bg-jlr-black/65 backdrop-blur-xl border border-jlr-white/15 flex items-center justify-between gap-4">
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-jlr-light mb-1">
+                  OVER 100 YEARS OF EXPERIENCE &bull; EST. 1912
+                </p>
+                <p class="font-brand font-bold text-lg sm:text-xl leading-[1.25] text-jlr-white">
+                  Architectural Craftsmanship Built for Generations.
+                </p>
+              </div>
+              <span class="w-10 h-10 rounded-full border border-jlr-light/40 bg-jlr-green/30 text-jlr-white flex items-center justify-center shrink-0">
+                <i data-lucide="compass" stroke-width="1.5" class="w-4 h-4"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- Right Column (6 cols): Interactive 4-Department Display -->
+          <div class="lg:col-span-6 hero-frame-wrap">
+            <div class="flex items-center justify-between mb-3 px-1">
+              <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-jlr-white/75">
+                [ 01 &mdash; 04 ] &nbsp; HOVER TO EXPLORE DEPARTMENTS
+              </span>
+              <span id="layout-label" class="font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-white">
+                OPTION 01 &bull; HORIZONTAL BARS
+              </span>
+            </div>
+
+            <div id="hero-departments" data-layout="h-full" class="w-full">
+
+              <!-- Department 01: Residential -->
+              <article data-pillar-key="residential" tabindex="0" class="dept-bar rounded-xl border border-jlr-white/15 hover:border-jlr-light bg-jlr-surface">
+                <div class="dept-content">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-light">01</span>
+                      <h2 class="font-brand font-bold text-2xl sm:text-[26px] leading-[1.15] text-jlr-white">Residential</h2>
+                    </div>
+                    <span class="w-8 h-8 rounded-full bg-jlr-black/65 border border-jlr-white/20 text-jlr-white flex items-center justify-center shrink-0">
+                      <i data-lucide="home" stroke-width="1.5" class="w-3.5 h-3.5"></i>
+                    </span>
+                  </div>
+                  <div class="dept-expand-body">
+                    <p class="font-sans text-xs sm:text-[13px] leading-relaxed text-jlr-white/85 mt-2.5 mb-3.5 max-w-md">
+                      Custom luxury homes, estate remodels, and timeless living spaces built with generational precision.
+                    </p>
+                    <button type="button" data-open-drawer="residential" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-jlr-white text-jlr-black font-bold text-[10px] uppercase tracking-[0.16em] hover:bg-jlr-light hover:text-jlr-white transition-colors">
+                      <span>Explore Services</span>
+                      <i data-lucide="arrow-up-right" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="dept-img-wrap">
+                  <img
+                    src="https://static.wixstatic.com/media/bcc74e_e7bedcbef85644e180836b15e428b42c~mv2.jpg/v1/crop/x_27,y_268,w_1120,h_1825/fill/w_348,h_566,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/09%20J%20Lyne%20Roberts%20and%20Sons-1_JPG.jpg"
+                    alt="Custom residential architecture by JLR Contractors"
+                    loading="eager"
+                    onerror="this.onerror=null;this.src='https://placehold.co/600x900/006838/FFFFFF?text=Residential';"
+                    class="dept-img" />
+                  <div class="dept-scrim absolute inset-0 bg-gradient-to-t from-jlr-black/90 via-jlr-black/40 to-jlr-black/20"></div>
+                </div>
+                <div class="dept-vertical-label absolute inset-x-0 bottom-7 z-10 justify-center pointer-events-none">
+                  <span class="font-brand font-bold text-xl tracking-wide text-jlr-white [writing-mode:vertical-rl] rotate-180">01 &nbsp; Residential</span>
+                </div>
+              </article>
+
+              <!-- Department 02: Commercial -->
+              <article data-pillar-key="commercial" tabindex="0" class="dept-bar rounded-xl border border-jlr-white/15 hover:border-jlr-light bg-jlr-surface">
+                <div class="dept-content">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-light">02</span>
+                      <h2 class="font-brand font-bold text-2xl sm:text-[26px] leading-[1.15] text-jlr-white">Commercial</h2>
+                    </div>
+                    <span class="w-8 h-8 rounded-full bg-jlr-black/65 border border-jlr-white/20 text-jlr-white flex items-center justify-center shrink-0">
+                      <i data-lucide="building-2" stroke-width="1.5" class="w-3.5 h-3.5"></i>
+                    </span>
+                  </div>
+                  <div class="dept-expand-body">
+                    <p class="font-sans text-xs sm:text-[13px] leading-relaxed text-jlr-white/85 mt-2.5 mb-3.5 max-w-md">
+                      Ground-up commercial builds, Class-A tenant improvements, and tailored spaces engineered for performance.
+                    </p>
+                    <button type="button" data-open-drawer="commercial" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-jlr-white text-jlr-black font-bold text-[10px] uppercase tracking-[0.16em] hover:bg-jlr-light hover:text-jlr-white transition-colors">
+                      <span>Explore Services</span>
+                      <i data-lucide="arrow-up-right" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="dept-img-wrap">
+                  <img
+                    src="https://static.wixstatic.com/media/bcc74e_0e395fe755e048c487eec6ccd3e66ef1~mv2.webp/v1/fill/w_345,h_565,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/ai-generated-IMAGE.webp"
+                    alt="Commercial construction by JLR Contractors"
+                    loading="eager"
+                    onerror="this.onerror=null;this.src='https://placehold.co/600x900/006838/FFFFFF?text=Commercial';"
+                    class="dept-img" />
+                  <div class="dept-scrim absolute inset-0 bg-gradient-to-t from-jlr-black/90 via-jlr-black/40 to-jlr-black/20"></div>
+                </div>
+                <div class="dept-vertical-label absolute inset-x-0 bottom-7 z-10 justify-center pointer-events-none">
+                  <span class="font-brand font-bold text-xl tracking-wide text-jlr-white [writing-mode:vertical-rl] rotate-180">02 &nbsp; Commercial</span>
+                </div>
+              </article>
+
+              <!-- Department 03: Public Works -->
+              <article data-pillar-key="public-works" tabindex="0" class="dept-bar rounded-xl border border-jlr-white/15 hover:border-jlr-light bg-jlr-surface">
+                <div class="dept-content">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-light">03</span>
+                      <h2 class="font-brand font-bold text-2xl sm:text-[26px] leading-[1.15] text-jlr-white">Public Works</h2>
+                    </div>
+                    <span class="w-8 h-8 rounded-full bg-jlr-black/65 border border-jlr-white/20 text-jlr-white flex items-center justify-center shrink-0">
+                      <i data-lucide="landmark" stroke-width="1.5" class="w-3.5 h-3.5"></i>
+                    </span>
+                  </div>
+                  <div class="dept-expand-body">
+                    <p class="font-sans text-xs sm:text-[13px] leading-relaxed text-jlr-white/85 mt-2.5 mb-3.5 max-w-md">
+                      Municipal facilities, water storage, and heavy civil infrastructure built to serve Utah communities.
+                    </p>
+                    <button type="button" data-open-drawer="public-works" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-jlr-white text-jlr-black font-bold text-[10px] uppercase tracking-[0.16em] hover:bg-jlr-light hover:text-jlr-white transition-colors">
+                      <span>Explore Services</span>
+                      <i data-lucide="arrow-up-right" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="dept-img-wrap">
+                  <img
+                    src="https://static.wixstatic.com/media/bcc74e_9972d6583d844776b8c357b0372e57ac~mv2.jpg/v1/fill/w_344,h_565,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/tank-arial-5_JPG.jpg"
+                    alt="Public works infrastructure by JLR Contractors"
+                    loading="eager"
+                    onerror="this.onerror=null;this.src='https://placehold.co/600x900/006838/FFFFFF?text=Public+Works';"
+                    class="dept-img" />
+                  <div class="dept-scrim absolute inset-0 bg-gradient-to-t from-jlr-black/90 via-jlr-black/40 to-jlr-black/20"></div>
+                </div>
+                <div class="dept-vertical-label absolute inset-x-0 bottom-7 z-10 justify-center pointer-events-none">
+                  <span class="font-brand font-bold text-xl tracking-wide text-jlr-white [writing-mode:vertical-rl] rotate-180">03 &nbsp; Public Works</span>
+                </div>
+              </article>
+
+              <!-- Department 04: Woodworking -->
+              <article data-pillar-key="woodworking" tabindex="0" class="dept-bar rounded-xl border border-jlr-white/15 hover:border-jlr-light bg-jlr-surface">
+                <div class="dept-content">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-light">04</span>
+                      <h2 class="font-brand font-bold text-2xl sm:text-[26px] leading-[1.15] text-jlr-white">Woodworking</h2>
+                    </div>
+                    <span class="w-8 h-8 rounded-full bg-jlr-black/65 border border-jlr-white/20 text-jlr-white flex items-center justify-center shrink-0">
+                      <i data-lucide="hammer" stroke-width="1.5" class="w-3.5 h-3.5"></i>
+                    </span>
+                  </div>
+                  <div class="dept-expand-body">
+                    <p class="font-sans text-xs sm:text-[13px] leading-relaxed text-jlr-white/85 mt-2.5 mb-3.5 max-w-md">
+                      Bespoke cabinetry, architectural doors, beams, and fine millwork crafted in-house at our Provo woodshop.
+                    </p>
+                    <button type="button" data-open-drawer="woodworking" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-jlr-white text-jlr-black font-bold text-[10px] uppercase tracking-[0.16em] hover:bg-jlr-light hover:text-jlr-white transition-colors">
+                      <span>Explore Services</span>
+                      <i data-lucide="arrow-up-right" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="dept-img-wrap">
+                  <img
+                    src="https://static.wixstatic.com/media/bcc74e_2b46ae3932c9457da925c439e159ca7c~mv2.webp/v1/fill/w_345,h_566,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/ai-generated-IMAGE.webp"
+                    alt="Custom architectural millwork and cabinetry by JLR Woodwork"
+                    loading="eager"
+                    onerror="this.onerror=null;this.src='https://placehold.co/600x900/006838/FFFFFF?text=Woodworking';"
+                    class="dept-img" />
+                  <div class="dept-scrim absolute inset-0 bg-gradient-to-t from-jlr-black/90 via-jlr-black/40 to-jlr-black/20"></div>
+                </div>
+                <div class="dept-vertical-label absolute inset-x-0 bottom-7 z-10 justify-center pointer-events-none">
+                  <span class="font-brand font-bold text-xl tracking-wide text-jlr-white [writing-mode:vertical-rl] rotate-180">04 &nbsp; Woodworking</span>
+                </div>
+              </article>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. KINETIC STATS MARQUEE & AWARDS SHOWCASE                            -->
+    <!-- ===================================================================== -->
+    <section id="awards" class="relative bg-jlr-offwhite text-jlr-black border-b border-jlr-black/10 overflow-hidden">
+
+      <!-- Expanded Company Statistics & Facts Marquee Ticker -->
+      <div class="bg-jlr-black text-jlr-white py-4 border-b border-jlr-white/10 overflow-hidden">
+        <div class="marquee-track font-mono text-[11px] uppercase tracking-[0.26em]">
+          <span class="mx-6">EST. IN 1912 &mdash; 110+ YEARS OF BUILDING</span><span class="text-jlr-light">&bull;</span>
+          <span class="mx-6">MWCN TOP 100 &mdash; 5 YEARS RUNNING</span><span class="text-jlr-light">&bull;</span>
+          <span class="mx-6">4 SPECIALIZED DIVISIONS</span><span class="text-jlr-light">&bull;</span>
+          <span class="mx-6">UTAH VALLEY BUILDER OF THE YEAR</span><span class="text-jlr-light">&bull;</span>
+          <span class="mx-6">IN-HOUSE MILLWORK ATELIER</span><span class="text-jlr-light">&bull;</span>
+          <span class="mx-6">RESIDENTIAL &bull; COMMERCIAL &bull; PUBLIC WORKS &bull; WOODWORKING</span><span class="text-jlr-light">&bull;</span>
+          <span class="mx-6">THERE IS NO SUBSTITUTE FOR EXCELLENCE</span><span class="text-jlr-light">&bull;</span>
+          <!-- Seamless Loop Duplicate -->
+          <span class="mx-6">EST. IN 1912 &mdash; 110+ YEARS OF BUILDING</span><span class="text-jlr-light">&bull;</span>
+          <span class="mx-6">MWCN TOP 100 &mdash; 5 YEARS RUNNING</span><span class="text-jlr-light">&bull;</span>
+          <span class="mx-6">4 SPECIALIZED DIVISIONS</span><span class="text-jlr-light">&bull;</span>
+          <span class="mx-6">UTAH VALLEY BUILDER OF THE YEAR</span><span class="text-jlr-light">&bull;</span>
+          <span class="mx-6">IN-HOUSE MILLWORK ATELIER</span><span class="text-jlr-light">&bull;</span>
+          <span class="mx-6">RESIDENTIAL &bull; COMMERCIAL &bull; PUBLIC WORKS &bull; WOODWORKING</span><span class="text-jlr-light">&bull;</span>
+          <span class="mx-6">THERE IS NO SUBSTITUTE FOR EXCELLENCE</span><span class="text-jlr-light">&bull;</span>
+        </div>
+      </div>
+
+      <!-- High-Contrast 4-Column Bento Grid using Official Brand Palette -->
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20 sm:py-24">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 gsap-reveal">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.24em] text-jlr-green mb-3">ACCOLADES &amp; HONORS</p>
+            <h2 class="font-brand font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.1] tracking-[-0.02em] text-jlr-black pb-1">
+              Recognized for <span class="text-jlr-green">Enduring Excellence</span>
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            data-open-awards
+            class="self-start md:self-auto inline-flex items-center gap-3 px-6 py-3.5 rounded-full bg-jlr-black text-jlr-white font-bold text-xs uppercase tracking-[0.16em] hover:bg-jlr-green hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out group">
+            <span>View Awards</span>
+            <i data-lucide="arrow-up-right" stroke-width="1.75" class="w-4 h-4 transition-transform duration-300 ease-out group-hover:translate-x-1"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 gsap-reveal">
+          <!-- Award 01: Primary Black -->
+          <div class="p-7 rounded-2xl bg-jlr-black text-jlr-white border border-jlr-black flex flex-col justify-between min-h-[240px] hover:-translate-y-1 transition-transform duration-500">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-jlr-light">HONOR 01</span>
+              <span class="w-11 h-11 rounded-full bg-jlr-green text-jlr-white flex items-center justify-center">
+                <i data-lucide="trophy" stroke-width="1.5" class="w-5 h-5"></i>
+              </span>
+            </div>
+            <div class="mt-8">
+              <h3 class="font-brand font-bold text-2xl leading-snug text-jlr-white mb-2">SC Master Builder Award Winner</h3>
+              <p class="font-sans text-xs text-jlr-steel leading-relaxed">
+                Awarded for structural integrity, precision execution, and architectural leadership.
+              </p>
+            </div>
+          </div>
+
+          <!-- Award 02: Primary White -->
+          <div class="p-7 rounded-2xl bg-jlr-white text-jlr-black border border-jlr-steel/45 flex flex-col justify-between min-h-[240px] hover:-translate-y-1 transition-transform duration-500">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-jlr-green">HONOR 02</span>
+              <span class="w-11 h-11 rounded-full bg-jlr-black text-jlr-light flex items-center justify-center">
+                <i data-lucide="home" stroke-width="1.5" class="w-5 h-5"></i>
+              </span>
+            </div>
+            <div class="mt-8">
+              <h3 class="font-brand font-bold text-2xl leading-snug text-jlr-black mb-2">Utah Valley Builder of the Year</h3>
+              <p class="font-sans text-xs text-jlr-black/70 leading-relaxed">
+                Honoring over a century of generational craftsmanship and community trust.
+              </p>
+            </div>
+          </div>
+
+          <!-- Award 03: Primary JLR Green -->
+          <div class="p-7 rounded-2xl bg-jlr-green text-jlr-white border border-jlr-green flex flex-col justify-between min-h-[240px] hover:-translate-y-1 transition-transform duration-500">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-jlr-white/80">HONOR 03</span>
+              <span class="w-11 h-11 rounded-full bg-jlr-white/15 text-jlr-white flex items-center justify-center">
+                <i data-lucide="award" stroke-width="1.5" class="w-5 h-5"></i>
+              </span>
+            </div>
+            <div class="mt-8">
+              <h3 class="font-brand font-bold text-2xl leading-snug text-jlr-white mb-2">UVHBA Parade of Homes Best of Show</h3>
+              <p class="font-sans text-xs text-jlr-white/80 leading-relaxed">
+                Top distinction for architectural finish, bespoke millwork, and residential livability.
+              </p>
+            </div>
+          </div>
+
+          <!-- Award 04: Alternate Midnight Blue -->
+          <div class="p-7 rounded-2xl bg-jlr-midnight text-jlr-white border border-jlr-midnight flex flex-col justify-between min-h-[240px] hover:-translate-y-1 transition-transform duration-500">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-jlr-white/75">HONOR 04</span>
+              <span class="w-11 h-11 rounded-full bg-jlr-light text-jlr-white flex items-center justify-center">
+                <i data-lucide="trending-up" stroke-width="1.5" class="w-5 h-5"></i>
+              </span>
+            </div>
+            <div class="mt-8">
+              <h3 class="font-brand font-bold text-2xl leading-snug text-jlr-white mb-2">MWCN Top 100 &ndash; 5 Years Running</h3>
+              <p class="font-sans text-xs text-jlr-white/80 leading-relaxed">
+                Five consecutive years recognized among Utah’s fastest-growing, enduring businesses.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. STUDIO INQUIRY — "CONTACT JLR CONTRACTORS"                         -->
+    <!-- ===================================================================== -->
+    <section id="contact" class="relative bg-jlr-white text-jlr-black blueprint-grid-light py-24 sm:py-32 border-b border-jlr-steel/35">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+
+        <div class="max-w-3xl mb-14 lg:mb-20 gsap-reveal">
+          <p class="font-mono text-[11px] uppercase tracking-[0.24em] text-jlr-green mb-4">STUDIO INQUIRY</p>
+          <h2 class="font-brand font-bold text-5xl sm:text-6xl lg:text-[68px] leading-[1.08] tracking-[-0.025em] text-jlr-black pb-1">
+            Contact <span class="text-jlr-green">JLR Contractors</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
+          <div class="lg:col-span-5 gsap-reveal">
+            <div class="relative h-full min-h-[440px] sm:min-h-[540px] rounded-2xl overflow-hidden border border-jlr-black/15 bg-jlr-black">
+              <img
+                src="https://static.wixstatic.com/media/bcc74e_01e8004f3c14425590432bae200e9e04~mv2.png/v1/fill/w_590,h_596,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/Screenshot%202026-05-18%20155607.png"
+                alt="Custom luxury living room crafted by JLR Contractors"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/600x700/006838/FFFFFF?text=JLR+Interior';"
+                class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-jlr-black/85 via-jlr-black/20 to-transparent"></div>
+
+              <div class="absolute bottom-5 left-5 right-5 p-6 rounded-xl bg-jlr-white/95 backdrop-blur-md border border-jlr-black/10 shadow-xl">
+                <p class="font-brand font-bold text-xl text-jlr-black mb-2">
+                  We'd Love to Hear About Your Project
+                </p>
+                <p class="font-sans text-xs sm:text-[13px] leading-relaxed text-jlr-black/75">
+                  Whether you're planning a custom home, commercial build, or public works project, our team is ready to bring your vision to life.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 gsap-reveal flex flex-col justify-center">
+            <div class="bg-jlr-offwhite rounded-2xl border border-jlr-steel/40 p-7 sm:p-10 lg:p-12 shadow-sm">
+              <form id="studio-contact-form" novalidate class="space-y-7">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-7">
+                  <div>
+                    <label for="first-name" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-black/65 mb-2">
+                      First Name <span class="text-jlr-green">*</span>
+                    </label>
+                    <input id="first-name" name="firstName" type="text" required autocomplete="given-name" placeholder="Jane" class="studio-input w-full py-3 text-sm text-jlr-black placeholder:text-jlr-black/35" />
+                    <p id="err-first-name" class="hidden mt-1.5 font-mono text-[11px] text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="last-name" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-black/65 mb-2">
+                      Last Name <span class="text-jlr-green">*</span>
+                    </label>
+                    <input id="last-name" name="lastName" type="text" required autocomplete="family-name" placeholder="Roberts" class="studio-input w-full py-3 text-sm text-jlr-black placeholder:text-jlr-black/35" />
+                    <p id="err-last-name" class="hidden mt-1.5 font-mono text-[11px] text-red-700"></p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-7">
+                  <div>
+                    <label for="email" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-black/65 mb-2">
+                      Email Address <span class="text-jlr-green">*</span>
+                    </label>
+                    <input id="email" name="email" type="email" required autocomplete="email" placeholder="jane@studio.com" class="studio-input w-full py-3 text-sm text-jlr-black placeholder:text-jlr-black/35" />
+                    <p id="err-email" class="hidden mt-1.5 font-mono text-[11px] text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="phone" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-black/65 mb-2">
+                      Phone Number
+                    </label>
+                    <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="(801) 555-0192" class="studio-input w-full py-3 text-sm text-jlr-black placeholder:text-jlr-black/35" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="project-type" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-black/65 mb-2">
+                    Project Type <span class="text-jlr-green">*</span>
+                  </label>
+                  <div class="relative">
+                    <select id="project-type" name="projectType" required class="studio-input appearance-none w-full py-3 pr-10 text-sm text-jlr-black cursor-pointer bg-transparent">
+                      <option value="" disabled selected>Select a discipline...</option>
+                      <option value="Residential">Residential</option>
+                      <option value="Commercial">Commercial</option>
+                      <option value="Public Works">Public Works</option>
+                      <option value="Woodworking">Woodworking</option>
+                    </select>
+                    <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-jlr-black/55">
+                      <i data-lucide="chevron-down" stroke-width="1.5" class="w-4 h-4"></i>
+                    </span>
+                  </div>
+                  <p id="err-project-type" class="hidden mt-1.5 font-mono text-[11px] text-red-700"></p>
+                </div>
+
+                <div>
+                  <label for="vision" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-black/65 mb-2">
+                    Tell Us About Your Vision
+                  </label>
+                  <textarea id="vision" name="vision" rows="4" placeholder="Share your site location, architectural goals, scope, and ideal timeline..." class="studio-input w-full py-3 text-sm text-jlr-black placeholder:text-jlr-black/35 resize-y"></textarea>
+                </div>
+
+                <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-jlr-black/55">
+                    Response within 1 business day
+                  </p>
+                  <button type="submit" class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-jlr-green text-jlr-white font-bold text-xs uppercase tracking-[0.18em] hover:bg-jlr-black hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out group">
+                    <span>Submit Inquiry</span>
+                    <i data-lucide="send" stroke-width="1.5" class="w-4 h-4 transition-transform duration-300 ease-out group-hover:translate-x-1"></i>
+                  </button>
+                </div>
+              </form>
+
+              <div id="form-success" class="hidden py-10 text-center">
+                <div class="w-16 h-16 rounded-full bg-jlr-green text-jlr-white flex items-center justify-center mx-auto mb-6">
+                  <i data-lucide="check" stroke-width="1.75" class="w-7 h-7"></i>
+                </div>
+                <p class="font-mono text-[11px] uppercase tracking-[0.24em] text-jlr-green mb-2">INQUIRY LOGGED</p>
+                <h3 class="font-brand font-bold text-3xl sm:text-4xl leading-[1.15] text-jlr-black mb-4">
+                  Thank You, <span id="success-name" class="text-jlr-green">Client</span>.
+                </h3>
+                <p class="font-sans text-sm text-jlr-black/70 max-w-md mx-auto leading-relaxed mb-8">
+                  Our team has received your <span id="success-type" class="font-bold text-jlr-black">project</span> brief. A JLR Contractors senior project manager will connect with you shortly.
+                </p>
+                <button id="reset-contact-btn" type="button" class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full border border-jlr-black/25 text-xs font-bold uppercase tracking-[0.16em] text-jlr-black hover:bg-jlr-black hover:text-jlr-white transition-all duration-300 ease-out">
+                  <i data-lucide="rotate-ccw" stroke-width="1.5" class="w-3.5 h-3.5"></i>
+                  <span>New Inquiry</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. JLR WOODWORK ATELIER CONTACT SECTION                               -->
+    <!-- ===================================================================== -->
+    <section id="woodwork" class="relative py-28 sm:py-36 overflow-hidden border-b border-jlr-white/10 bg-jlr-black">
+      <div class="absolute inset-0 z-0 overflow-hidden">
+        <img
+          id="woodwork-parallax-img"
+          src="https://static.wixstatic.com/media/bcc74e_2b46ae3932c9457da925c439e159ca7c~mv2.webp/v1/fill/w_345,h_566,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/ai-generated-IMAGE.webp"
+          alt="JLR Woodwork architectural cabinetry and custom doors"
+          loading="lazy"
+          onerror="this.onerror=null;this.src='https://placehold.co/1400x700/000000/009444?text=JLR+Woodwork';"
+          class="w-full h-[120%] -top-[10%] relative object-cover opacity-38 will-change-transform" />
+        <div class="absolute inset-0 bg-gradient-to-b from-jlr-black/85 via-jlr-black/60 to-jlr-black/92"></div>
+      </div>
+
+      <div class="relative z-10 max-w-4xl mx-auto px-5 sm:px-8 gsap-reveal">
+        <div class="rounded-2xl bg-jlr-black/78 backdrop-blur-xl border border-jlr-white/15 p-8 sm:p-12 lg:p-16 text-center shadow-2xl">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-jlr-light/45 bg-jlr-green/25 font-mono text-[10px] uppercase tracking-[0.24em] text-jlr-white mb-6">
+            <i data-lucide="hammer" stroke-width="1.5" class="w-3.5 h-3.5 text-jlr-light"></i>
+            IN-HOUSE MILLWORK ATELIER
+          </span>
+
+          <h2 class="font-brand font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.1] text-jlr-white mb-10">
+            Contact <span class="text-jlr-light">JLR Woodwork</span>
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+            <!-- JLR Woodwork Address -->
+            <div class="p-5 rounded-xl bg-jlr-white/5 border border-jlr-white/15 flex flex-col items-center justify-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-jlr-green/30 border border-jlr-light/40 text-jlr-light flex items-center justify-center">
+                <i data-lucide="map-pin" stroke-width="1.5" class="w-4 h-4"></i>
+              </span>
+              <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-steel">ATELIER LOCATION</p>
+              <p class="font-brand font-bold text-xl leading-[1.25] text-jlr-white">655 E 300 S, Provo, UT 84606</p>
+              <div class="flex items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  id="copy-address-btn"
+                  data-copy="655 E 300 S, Provo, UT 84606"
+                  class="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-jlr-light hover:text-jlr-white transition-colors">
+                  <i data-lucide="copy" stroke-width="1.5" class="w-3.5 h-3.5"></i>
+                  <span>Copy Address</span>
+                </button>
+                <span class="text-jlr-white/25">|</span>
+                <a
+                  href="https://maps.google.com/?q=655+E+300+S,+Provo,+UT+84606"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-jlr-white/80 hover:text-jlr-light transition-colors">
+                  <span>Directions</span>
+                  <i data-lucide="external-link" stroke-width="1.5" class="w-3 h-3"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- JLR Woodwork Phone -->
+            <a href="tel:+18017684467" class="p-5 rounded-xl bg-jlr-white/5 border border-jlr-white/15 hover:border-jlr-light/60 hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-300 ease-out flex flex-col items-center justify-center gap-3 group">
+              <span class="w-10 h-10 rounded-full bg-jlr-green/30 border border-jlr-light/40 text-jlr-light group-hover:bg-jlr-light group-hover:text-jlr-white transition-colors flex items-center justify-center">
+                <i data-lucide="phone" stroke-width="1.5" class="w-4 h-4"></i>
+              </span>
+              <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-steel">DIRECT WOODSHOP LINE</p>
+              <p class="font-brand font-bold text-xl leading-[1.25] text-jlr-white group-hover:text-jlr-light transition-colors">801-768-4467</p>
+              <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-jlr-steel pt-1">Mon &ndash; Fri, 8:00 AM &ndash; 5:00 PM</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 5. MONUMENTAL ARCHITECTURAL FOOTER (VERTICAL LOCKUP + BRAND QUOTE)    -->
+  <!-- ===================================================================== -->
+  <footer class="relative bg-jlr-black text-jlr-white pt-20 sm:pt-24 pb-20 overflow-hidden">
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-16 border-b border-jlr-white/10">
+        <!-- Brand Book Vertical Lockup & Company Statement -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="inline-flex flex-col items-start">
+            <svg viewBox="0 0 64 42" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-9 w-auto mb-2" aria-hidden="true">
+              <path d="M5 35L32 8L59 35" stroke="#006838" stroke-width="6.5" stroke-linecap="square"/>
+              <path d="M18.5 21.5L32 35L45.5 21.5" stroke="#006838" stroke-width="6.5" stroke-linecap="square"/>
+            </svg>
+            <span class="font-brand font-bold text-3xl tracking-[0.16em] text-jlr-white leading-none">JLR</span>
+            <span class="font-brand text-[10px] tracking-[0.34em] text-jlr-steel uppercase mt-1">CONTRACTORS</span>
+          </div>
+          <p class="font-brand font-bold text-xl leading-[1.3] text-jlr-light">
+            "There Is No Substitute for Excellence."
+          </p>
+        </div>
+
+        <!-- Quick Navigation -->
+        <div class="lg:col-span-3">
+          <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-jlr-light mb-5">Navigation</p>
+          <ul class="space-y-3 font-sans text-sm text-jlr-steel">
+            <li><a href="#hero" class="hover:text-jlr-white transition-colors">Home</a></li>
+            <li><a href="#hero-departments" class="hover:text-jlr-white transition-colors">What We Do</a></li>
+            <li><button type="button" data-open-portfolio class="hover:text-jlr-white transition-colors">Portfolio</button></li>
+            <li><a href="#awards" class="hover:text-jlr-white transition-colors">Awards</a></li>
+            <li><a href="#woodwork" class="hover:text-jlr-white transition-colors">JLR Woodwork</a></li>
+            <li><a href="#contact" class="hover:text-jlr-white transition-colors">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <!-- Main JLR Contractors Contact Info -->
+        <div class="lg:col-span-4 flex flex-col justify-between gap-8">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-jlr-light mb-5">Contact</p>
+            <div class="space-y-2.5 font-sans text-sm text-jlr-white/85">
+              <p class="flex items-start gap-2.5">
+                <i data-lucide="map-pin" stroke-width="1.5" class="w-4 h-4 text-jlr-light mt-0.5 shrink-0"></i>
+                <span>1052 S 250 E, Provo, UT 84606</span>
+              </p>
+              <p class="flex items-center gap-2.5">
+                <i data-lucide="phone" stroke-width="1.5" class="w-4 h-4 text-jlr-light shrink-0"></i>
+                <a href="tel:+18013735642" class="hover:text-jlr-light transition-colors">801-373-5642</a>
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+              <a href="#hero" aria-label="Instagram" class="w-10 h-10 rounded-full border border-jlr-white/15 bg-jlr-surface text-jlr-white/80 flex items-center justify-center hover:border-jlr-light hover:text-jlr-light hover:-translate-y-0.5 active:scale-[0.96] transition-all duration-300 ease-out">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+              </a>
+              <a href="#hero" aria-label="YouTube" class="w-10 h-10 rounded-full border border-jlr-white/15 bg-jlr-surface text-jlr-white/80 flex items-center justify-center hover:border-jlr-light hover:text-jlr-light hover:-translate-y-0.5 active:scale-[0.96] transition-all duration-300 ease-out">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path><path d="m10 15 5-3-5-3z"></path></svg>
+              </a>
+              <a href="#hero" aria-label="LinkedIn" class="w-10 h-10 rounded-full border border-jlr-white/15 bg-jlr-surface text-jlr-white/80 flex items-center justify-center hover:border-jlr-light hover:text-jlr-light hover:-translate-y-0.5 active:scale-[0.96] transition-all duration-300 ease-out">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+              </a>
+              <a href="#hero" aria-label="Facebook" class="w-10 h-10 rounded-full border border-jlr-white/15 bg-jlr-surface text-jlr-white/80 flex items-center justify-center hover:border-jlr-light hover:text-jlr-light hover:-translate-y-0.5 active:scale-[0.96] transition-all duration-300 ease-out">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+              </a>
+            </div>
+
+            <button id="back-to-top" type="button" class="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-steel hover:text-jlr-white transition-colors group">
+              <span>Back to Top</span>
+              <span class="w-9 h-9 rounded-full border border-jlr-white/15 flex items-center justify-center group-hover:border-jlr-light group-hover:bg-jlr-light group-hover:text-jlr-white group-hover:-translate-y-0.5 active:scale-[0.96] transition-all duration-300 ease-out">
+                <i data-lucide="arrow-up" stroke-width="1.5" class="w-4 h-4"></i>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.2em] text-jlr-steel/70">
+        <p>&copy; 2026 JLR Contractors. All rights reserved.</p>
+        <p>J LYNE ROBERTS &amp; SONS &bull; EST. IN 1912</p>
+      </div>
+
+      <div class="mt-6 select-none pointer-events-none text-center overflow-x-clip" aria-hidden="true">
+  <p class="font-brand font-bold tracking-[0.04em] leading-[1.1] py-2 text-[8.5vw] text-jlr-white/[0.045] whitespace-nowrap">
+    JLR CONTRACTORS
+  </p>
+</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- ARCHITECTURAL SLIDE-OVER DISCIPLINE SPECIFICATION DRAWER              -->
+  <!-- ===================================================================== -->
+  <div id="discipline-drawer-overlay" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch class="overlay-shell fixed inset-0 z-[80] bg-jlr-black/75 backdrop-blur-md" role="dialog" aria-modal="true" aria-hidden="true">
+    <div data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch class="slide-drawer absolute inset-y-0 right-0 w-full max-w-xl h-[100dvh] max-h-[100dvh] bg-jlr-black text-jlr-white border-l border-jlr-white/15 flex flex-col overflow-hidden">
+      <div id="discipline-drawer-body" class="flex flex-col flex-1 min-h-0 overflow-hidden"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PORTFOLIO LIGHTBOX / AWARDS MODAL                                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-overlay" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch class="overlay-shell fixed inset-0 z-[80] bg-jlr-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-hidden="true">
+    <div data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch class="scale-modal relative w-full max-w-4xl max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl bg-jlr-surface border border-jlr-white/15 text-jlr-white shadow-2xl">
+      <button id="modal-close-btn" type="button" aria-label="Close modal" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-jlr-black/85 border border-jlr-white/20 text-jlr-white flex items-center justify-center hover:border-jlr-light hover:text-jlr-light active:scale-[0.96] transition-all duration-300 ease-out">
+        <i data-lucide="x" stroke-width="1.5" class="w-4 h-4"></i>
+      </button>
+      <div id="modal-body" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch class="flex-1 min-h-0 overflow-y-auto custom-scroll"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT                                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const DISCIPLINES = {
+        residential: {
+          code: 'PILLAR 01 / RESIDENTIAL',
+          title: 'Residential',
+          formValue: 'Residential',
+          image: 'https://static.wixstatic.com/media/bcc74e_e7bedcbef85644e180836b15e428b42c~mv2.jpg/v1/crop/x_27,y_268,w_1120,h_1825/fill/w_348,h_566,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/09%20J%20Lyne%20Roberts%20and%20Sons-1_JPG.jpg',
+          tagline: 'Custom homes, remodels, and timeless living spaces built to last.',
+          description: 'We partner closely with homeowners and leading architects to build heirloom custom residences across Utah Valley—combining structural precision with refined architectural finishes.',
+          specs: [
+            'Ground-up luxury custom residences & mountain estates',
+            'Comprehensive architectural remodels and structural additions',
+            'Dedicated project superintendents & open-book cost clarity',
+            'Seamless integration with our in-house JLR Woodwork atelier'
+          ]
+        },
+        commercial: {
+          code: 'PILLAR 02 / COMMERCIAL',
+          title: 'Commercial',
+          formValue: 'Commercial',
+          image: 'https://static.wixstatic.com/media/bcc74e_0e395fe755e048c487eec6ccd3e66ef1~mv2.webp/v1/fill/w_345,h_565,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/ai-generated-IMAGE.webp',
+          tagline: 'Ground-up builds, tenant improvements, and tailored business spaces.',
+          description: 'Engineered for performance, brand presence, and schedule certainty—we deliver commercial environments that elevate how organizations operate.',
+          specs: [
+            'Ground-up Class-A office, retail, and institutional buildings',
+            'High-spec tenant improvements and architectural build-outs',
+            'Pre-construction value engineering & critical-path scheduling',
+            'Rigorous jobsite safety and long-term envelope durability'
+          ]
+        },
+        'public-works': {
+          code: 'PILLAR 03 / PUBLIC WORKS',
+          title: 'Public Works',
+          formValue: 'Public Works',
+          image: 'https://static.wixstatic.com/media/bcc74e_9972d6583d844776b8c357b0372e57ac~mv2.jpg/v1/fill/w_344,h_565,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/tank-arial-5_JPG.jpg',
+          tagline: 'Municipal, water, and infrastructure projects serving our communities.',
+          description: 'Trusted by Utah municipalities for decades, our public works division constructs resilient civic infrastructure and essential water systems built for generational service.',
+          specs: [
+            'Municipal water storage tanks, treatment, and utility infrastructure',
+            'Civic, educational, and public community facilities',
+            'Heavy structural concrete and precision civil coordination',
+            'Full regulatory compliance and transparent public accountability'
+          ]
+        },
+        woodworking: {
+          code: 'PILLAR 04 / WOODWORKING',
+          title: 'Woodworking',
+          formValue: 'Woodworking',
+          image: 'https://static.wixstatic.com/media/bcc74e_2b46ae3932c9457da925c439e159ca7c~mv2.webp/v1/fill/w_345,h_566,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/ai-generated-IMAGE.webp',
+          tagline: 'Custom cabinetry, millwork, and architectural woodwork crafted in-house.',
+          description: 'Operating from our dedicated Provo woodshop, our master craftsmen fabricate bespoke cabinetry, architectural doors, beams, and millwork tailored to exact specifications.',
+          specs: [
+            'Bespoke kitchen, library, and estate built-in cabinetry',
+            'Custom architectural entry doors, paneling, and ceiling beams',
+            'Hand-selected domestic and exotic hardwoods',
+            'Artisan finishing and precision on-site installation'
+          ]
+        }
+      };
+
+      const PORTFOLIO_ITEMS = [
+        { title: 'Wasatch Mountain Residence', category: 'Residential', year: 'Custom Build', image: 'https://static.wixstatic.com/media/bcc74e_f9722c7247f849ce8135025271365a7c~mv2.jpg/v1/crop/x_964,y_94,w_2756,h_3854/fill/w_779,h_1094,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/J%20Lyne%20Roberts-1.jpg' },
+        { title: 'Vaulted Limestone Great Room', category: 'Interior & Millwork', year: 'Custom Build', image: 'https://static.wixstatic.com/media/bcc74e_01e8004f3c14425590432bae200e9e04~mv2.png/v1/fill/w_590,h_596,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/Screenshot%202026-05-18%20155607.png' },
+        { title: 'Utah Valley Estate', category: 'Residential', year: 'Architecture', image: 'https://static.wixstatic.com/media/bcc74e_e7bedcbef85644e180836b15e428b42c~mv2.jpg/v1/crop/x_27,y_268,w_1120,h_1825/fill/w_348,h_566,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/09%20J%20Lyne%20Roberts%20and%20Sons-1_JPG.jpg' },
+        { title: 'Provo Commercial Plaza', category: 'Commercial', year: 'Ground-Up', image: 'https://static.wixstatic.com/media/bcc74e_0e395fe755e048c487eec6ccd3e66ef1~mv2.webp/v1/fill/w_345,h_565,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/ai-generated-IMAGE.webp' },
+        { title: 'Municipal Water Infrastructure', category: 'Public Works', year: 'Civic Engineering', image: 'https://static.wixstatic.com/media/bcc74e_9972d6583d844776b8c357b0372e57ac~mv2.jpg/v1/fill/w_344,h_565,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/tank-arial-5_JPG.jpg' },
+        { title: 'Bespoke Architectural Doors', category: 'Woodworking', year: 'In-House Atelier', image: 'https://static.wixstatic.com/media/bcc74e_2b46ae3932c9457da925c439e159ca7c~mv2.webp/v1/fill/w_345,h_566,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/ai-generated-IMAGE.webp' }
+      ];
+
+      const LAYOUT_LABELS = {
+        'h-full': 'OPTION 01 • HORIZONTAL BARS',
+        'h-split': 'OPTION 02 • SPLIT HORIZONTAL BARS',
+        'v-cols': 'OPTION 03 • VERTICAL COLUMNS'
+      };
+
+      let lenisInstance = null;
+
+      function lockPageScroll() {
+        if (lenisInstance) lenisInstance.stop();
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+      }
+
+      function unlockPageScroll() {
+        const anyOpen =
+          document.getElementById('discipline-drawer-overlay')?.classList.contains('open') ||
+          document.getElementById('modal-overlay')?.classList.contains('open') ||
+          document.getElementById('mobile-menu-overlay')?.classList.contains('open');
+        if (!anyOpen) {
+          document.documentElement.style.overflow = '';
+          document.body.style.overflow = '';
+          if (lenisInstance) lenisInstance.start();
+        }
+      }
+
+      function renderIcons() {
+        try {
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        } catch (err) {
+          console.error('Lucide error:', err);
+        }
+      }
+
+      function initSmoothScrollAndMotion() {
+        try {
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          if (window.Lenis && !prefersReduced) {
+            lenisInstance = new window.Lenis({
+              duration: 1.15,
+              easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+              smoothWheel: true,
+              touchMultiplier: 1.5
+            });
+
+            if (window.gsap && window.ScrollTrigger) {
+              lenisInstance.on('scroll', window.ScrollTrigger.update);
+              window.gsap.ticker.add((time) => lenisInstance.raf(time * 1000));
+              window.gsap.ticker.lagSmoothing(0);
+            } else {
+              const raf = (time) => { lenisInstance.raf(time); requestAnimationFrame(raf); };
+              requestAnimationFrame(raf);
+            }
+          }
+
+          document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+            anchor.addEventListener('click', (e) => {
+              const targetId = anchor.getAttribute('href');
+              if (!targetId || targetId === '#') return;
+              const targetEl = document.querySelector(targetId);
+              if (!targetEl) return;
+              e.preventDefault();
+              if (lenisInstance) lenisInstance.scrollTo(targetEl, { offset: -40 });
+              else targetEl.scrollIntoView({ behavior: 'smooth' });
+            });
+          });
+
+          if (window.gsap && !prefersReduced) {
+            if (window.ScrollTrigger) window.gsap.registerPlugin(window.ScrollTrigger);
+
+            window.gsap.from('.hero-line', { yPercent: 110, duration: 1.1, stagger: 0.14, ease: 'power4.out', delay: 0.1 });
+            window.gsap.from('.hero-stagger', { y: 24, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', delay: 0.2 });
+            window.gsap.from('.hero-frame-wrap', { y: 32, opacity: 0, scale: 0.98, duration: 1.1, ease: 'power3.out', delay: 0.18 });
+
+            if (window.ScrollTrigger) {
+              document.querySelectorAll('.gsap-reveal').forEach((el) => {
+                window.gsap.from(el, {
+                  y: 34, opacity: 0, duration: 0.95, ease: 'power3.out',
+                  scrollTrigger: { trigger: el, start: 'top 86%', once: true }
+                });
+              });
+
+              const woodImg = document.querySelector('#woodwork-parallax-img');
+              if (woodImg) {
+                window.gsap.to(woodImg, {
+                  yPercent: 10, ease: 'none',
+                  scrollTrigger: { trigger: woodImg.parentElement, start: 'top bottom', end: 'bottom top', scrub: true }
+                });
+              }
+            }
+          }
+        } catch (err) {
+          console.error('Motion initialization error:', err);
+        }
+      }
+
+      function initNavbar() {
+        const nav = document.getElementById('floating-nav');
+        if (!nav) return;
+        window.addEventListener('scroll', () => {
+          nav.classList.toggle('nav-scrolled', window.scrollY > 40);
+        }, { passive: true });
+      }
+
+      function initHeroDepartments() {
+        const container = document.getElementById('hero-departments');
+        if (!container) return;
+        const bars = Array.from(container.querySelectorAll('.dept-bar'));
+
+        function setExpanded(targetBar) {
+          container.classList.toggle('has-active', Boolean(targetBar));
+          bars.forEach((b) => b.classList.toggle('is-expanded', b === targetBar));
+        }
+
+        bars.forEach((bar) => {
+          bar.addEventListener('mouseenter', () => setExpanded(bar));
+          bar.addEventListener('focus', () => setExpanded(bar));
+          bar.addEventListener('click', (e) => {
+            if (e.target.closest('[data-open-drawer]')) return;
+            setExpanded(bar.classList.contains('is-expanded') ? null : bar);
+          });
+        });
+
+        container.addEventListener('mouseleave', () => setExpanded(null));
+      }
+
+      function initPreviewSwitcher() {
+        const container = document.getElementById('hero-departments');
+        const hero = document.getElementById('hero');
+        const label = document.getElementById('layout-label');
+        const layoutBtns = document.querySelectorAll('[data-set-layout]');
+        const bgBtns = document.querySelectorAll('[data-set-bg]');
+
+        function setLayout(mode) {
+          if (!container || !LAYOUT_LABELS[mode]) return;
+          container.setAttribute('data-layout', mode);
+          if (label) label.textContent = LAYOUT_LABELS[mode];
+          layoutBtns.forEach((btn) => {
+            const active = btn.getAttribute('data-set-layout') === mode;
+            btn.classList.toggle('bg-jlr-white', active);
+            btn.classList.toggle('text-jlr-black', active);
+            btn.classList.toggle('font-semibold', active);
+            btn.classList.toggle('text-jlr-white/75', !active);
+          });
+        }
+
+        function setBg(theme) {
+          if (!hero) return;
+          hero.setAttribute('data-hero-bg', theme);
+          bgBtns.forEach((btn) => {
+            const active = btn.getAttribute('data-set-bg') === theme;
+            btn.classList.toggle('bg-jlr-white', active);
+            btn.classList.toggle('text-jlr-black', active);
+            btn.classList.toggle('font-semibold', active);
+            btn.classList.toggle('text-jlr-white/75', !active);
+          });
+        }
+
+        layoutBtns.forEach((btn) => btn.addEventListener('click', () => setLayout(btn.getAttribute('data-set-layout'))));
+        bgBtns.forEach((btn) => btn.addEventListener('click', () => setBg(btn.getAttribute('data-set-bg'))));
+      }
+
+      const drawerOverlay = document.getElementById('discipline-drawer-overlay');
+      const drawerBody = document.getElementById('discipline-drawer-body');
+
+      function closeDisciplineDrawer() {
+        if (!drawerOverlay) return;
+        drawerOverlay.classList.remove('open');
+        drawerOverlay.setAttribute('aria-hidden', 'true');
+        unlockPageScroll();
+      }
+
+      function openDisciplineDrawer(key) {
+        const d = DISCIPLINES[key];
+        if (!d || !drawerOverlay || !drawerBody) return;
+
+        const specsHtml = d.specs
+          .map((spec) => `<li class="flex items-start gap-3 py-3 border-b border-jlr-white/10 text-sm text-jlr-white/85"><i data-lucide="check" stroke-width="1.75" class="w-4 h-4 text-jlr-light mt-0.5 shrink-0"></i><span>${spec}</span></li>`)
+          .join('');
+
+        drawerBody.innerHTML = `
+          <div class="shrink-0 relative h-56 sm:h-64 overflow-hidden bg-jlr-surface border-b border-jlr-white/10">
+            <img src="${d.image}" alt="${d.title}" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-jlr-black via-jlr-black/40 to-transparent"></div>
+            <button id="drawer-close-inner" type="button" aria-label="Close discipline drawer" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-jlr-black/85 border border-jlr-white/20 text-jlr-white flex items-center justify-center hover:border-jlr-light hover:text-jlr-light active:scale-[0.96] transition-all duration-300 ease-out">
+              <i data-lucide="x" stroke-width="1.5" class="w-4 h-4"></i>
+            </button>
+            <div class="absolute bottom-5 left-6 sm:left-8 right-6">
+              <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-jlr-light mb-1">${d.code}</p>
+              <h3 class="font-brand font-bold text-4xl leading-[1.15] text-jlr-white">${d.title}</h3>
+            </div>
+          </div>
+          <div data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch class="flex-1 min-h-0 overflow-y-auto custom-scroll p-6 sm:p-8 space-y-6">
+            <p class="font-brand font-bold text-xl leading-[1.3] text-jlr-white">${d.tagline}</p>
+            <p class="font-sans text-sm leading-relaxed text-jlr-steel">${d.description}</p>
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-jlr-light mb-2">ARCHITECTURAL SPECIFICATIONS</p>
+              <ul>${specsHtml}</ul>
+            </div>
+          </div>
+          <div class="shrink-0 p-6 sm:px-8 border-t border-jlr-white/10 bg-jlr-black">
+            <button type="button" id="drawer-start-project" data-project-type="${d.formValue}" class="w-full py-4 px-6 rounded-full bg-jlr-green text-jlr-white font-bold text-xs uppercase tracking-[0.18em] hover:bg-jlr-light hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out flex items-center justify-center gap-2.5 group">
+              <span>Start a ${d.title} Project</span>
+              <i data-lucide="arrow-up-right" stroke-width="1.75" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"></i>
+            </button>
+          </div>
+        `;
+
+        drawerOverlay.classList.add('open');
+        drawerOverlay.setAttribute('aria-hidden', 'false');
+        lockPageScroll();
+        renderIcons();
+
+        document.getElementById('drawer-close-inner')?.addEventListener('click', closeDisciplineDrawer);
+        document.getElementById('drawer-start-project')?.addEventListener('click', (e) => {
+          const val = e.currentTarget.getAttribute('data-project-type');
+          const select = document.getElementById('project-type');
+          if (select && val) select.value = val;
+          closeDisciplineDrawer();
+          const contactEl = document.getElementById('contact');
+          if (contactEl) {
+            setTimeout(() => {
+              if (lenisInstance) lenisInstance.scrollTo(contactEl, { offset: -30 });
+              else contactEl.scrollIntoView({ behavior: 'smooth' });
+            }, 120);
+          }
+        });
+      }
+
+      const modalOverlay = document.getElementById('modal-overlay');
+      const modalBody = document.getElementById('modal-body');
+      const modalCloseBtn = document.getElementById('modal-close-btn');
+      let currentSlide = 0;
+
+      function closeModal() {
+        if (!modalOverlay) return;
+        modalOverlay.classList.remove('open');
+        modalOverlay.setAttribute('aria-hidden', 'true');
+        unlockPageScroll();
+      }
+
+      function renderPortfolioLightbox() {
+        const item = PORTFOLIO_ITEMS[currentSlide];
+        const thumbs = PORTFOLIO_ITEMS.map((p, i) => `
+          <button type="button" data-slide-idx="${i}" class="relative h-16 rounded-lg overflow-hidden border ${i === currentSlide ? 'border-jlr-light ring-1 ring-jlr-light' : 'border-jlr-white/15 opacity-60 hover:opacity-100'} transition-all duration-200">
+            <img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover" />
+          </button>`).join('');
+
+        modalBody.innerHTML = `
+          <div class="p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 pr-12 mb-5">
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-jlr-light">SELECTED WORKS &bull; 0${currentSlide + 1} / 0${PORTFOLIO_ITEMS.length}</p>
+                <h3 class="font-brand font-bold text-2xl sm:text-3xl leading-[1.15] text-jlr-white mt-1">${item.title}</h3>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-full border border-jlr-white/15 font-mono text-[10px] uppercase tracking-[0.18em] text-jlr-steel">
+                ${item.category} &bull; ${item.year}
+              </span>
+            </div>
+            <div class="relative rounded-xl overflow-hidden bg-jlr-black border border-jlr-white/10 aspect-[16/10] mb-5">
+              <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" />
+              <button type="button" id="lightbox-prev" aria-label="Previous project" class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-jlr-black/75 backdrop-blur-md border border-jlr-white/20 text-jlr-white flex items-center justify-center hover:border-jlr-light hover:text-jlr-light active:scale-[0.96] transition-all duration-300 ease-out">
+                <i data-lucide="chevron-left" stroke-width="1.5" class="w-5 h-5"></i>
+              </button>
+              <button type="button" id="lightbox-next" aria-label="Next project" class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-jlr-black/75 backdrop-blur-md border border-jlr-white/20 text-jlr-white flex items-center justify-center hover:border-jlr-light hover:text-jlr-light active:scale-[0.96] transition-all duration-300 ease-out">
+                <i data-lucide="chevron-right" stroke-width="1.5" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">${thumbs}</div>
+          </div>
+        `;
+        renderIcons();
+
+        document.getElementById('lightbox-prev')?.addEventListener('click', () => {
+          currentSlide = (currentSlide - 1 + PORTFOLIO_ITEMS.length) % PORTFOLIO_ITEMS.length;
+          renderPortfolioLightbox();
+        });
+        document.getElementById('lightbox-next')?.addEventListener('click', () => {
+          currentSlide = (currentSlide + 1) % PORTFOLIO_ITEMS.length;
+          renderPortfolioLightbox();
+        });
+        modalBody.querySelectorAll('[data-slide-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentSlide = parseInt(btn.getAttribute('data-slide-idx'), 10);
+            renderPortfolioLightbox();
+          });
+        });
+      }
+
+      function openPortfolioModal() {
+        currentSlide = 0;
+        renderPortfolioLightbox();
+        modalOverlay.classList.add('open');
+        modalOverlay.setAttribute('aria-hidden', 'false');
+        lockPageScroll();
+      }
+
+      function openAwardsModal() {
+        modalBody.innerHTML = `
+          <div class="p-6 sm:p-10">
+            <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-jlr-light mb-2">RECOGNITION &amp; HONORS &bull; EST. IN 1912</p>
+            <h3 class="font-brand font-bold text-3xl sm:text-4xl leading-[1.15] text-jlr-white mb-8">Architectural <span class="text-jlr-light">Awards</span></h3>
+            <div class="space-y-4 mb-8">
+              <div class="p-5 rounded-xl bg-jlr-black border border-jlr-white/12 flex items-start gap-4">
+                <span class="w-11 h-11 rounded-full bg-jlr-green text-jlr-white flex items-center justify-center shrink-0"><i data-lucide="trophy" stroke-width="1.5" class="w-5 h-5"></i></span>
+                <div>
+                  <h4 class="font-brand font-bold text-xl text-jlr-white">SC Master Builder Award Winner</h4>
+                  <p class="font-sans text-xs sm:text-sm text-jlr-steel mt-1">Recognizing master-level execution, structural longevity, and architectural craftsmanship across complex builds.</p>
+                </div>
+              </div>
+              <div class="p-5 rounded-xl bg-jlr-black border border-jlr-white/12 flex items-start gap-4">
+                <span class="w-11 h-11 rounded-full bg-jlr-green text-jlr-white flex items-center justify-center shrink-0"><i data-lucide="home" stroke-width="1.5" class="w-5 h-5"></i></span>
+                <div>
+                  <h4 class="font-brand font-bold text-xl text-jlr-white">Utah Valley Builder of the Year</h4>
+                  <p class="font-sans text-xs sm:text-sm text-jlr-steel mt-1">Honoring over a century of integrity, client stewardship, and residential excellence throughout Utah Valley.</p>
+                </div>
+              </div>
+              <div class="p-5 rounded-xl bg-jlr-black border border-jlr-white/12 flex items-start gap-4">
+                <span class="w-11 h-11 rounded-full bg-jlr-green text-jlr-white flex items-center justify-center shrink-0"><i data-lucide="award" stroke-width="1.5" class="w-5 h-5"></i></span>
+                <div>
+                  <h4 class="font-brand font-bold text-xl text-jlr-white">UVHBA Parade of Homes Best of Show</h4>
+                  <p class="font-sans text-xs sm:text-sm text-jlr-steel mt-1">Highest distinction for custom architectural detailing, in-house millwork, and overall design harmony.</p>
+                </div>
+              </div>
+              <div class="p-5 rounded-xl bg-jlr-midnight border border-jlr-white/15 flex items-start gap-4">
+                <span class="w-11 h-11 rounded-full bg-jlr-light text-jlr-white flex items-center justify-center shrink-0"><i data-lucide="trending-up" stroke-width="1.5" class="w-5 h-5"></i></span>
+                <div>
+                  <h4 class="font-brand font-bold text-xl text-jlr-white">MWCN Top 100 &ndash; 5 Years Running</h4>
+                  <p class="font-sans text-xs sm:text-sm text-jlr-white/80 mt-1">Five consecutive years named to the MountainWest Capital Network Utah 100 for sustained growth and operational excellence.</p>
+                </div>
+              </div>
+            </div>
+            <button type="button" id="awards-modal-cta" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-jlr-green text-jlr-white font-bold text-xs uppercase tracking-[0.16em] hover:bg-jlr-light hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out group">
+              <span>Start Your Project</span>
+              <i data-lucide="arrow-up-right" stroke-width="1.75" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"></i>
+            </button>
+          </div>
+        `;
+        modalOverlay.classList.add('open');
+        modalOverlay.setAttribute('aria-hidden', 'false');
+        lockPageScroll();
+        renderIcons();
+
+        document.getElementById('awards-modal-cta')?.addEventListener('click', () => {
+          closeModal();
+          const contactEl = document.getElementById('contact');
+          if (contactEl) {
+            if (lenisInstance) lenisInstance.scrollTo(contactEl, { offset: -30 });
+            else contactEl.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      }
+
+      function initMobileMenu() {
+        const overlay = document.getElementById('mobile-menu-overlay');
+        const openBtn = document.getElementById('mobile-menu-open');
+        const closeBtn = document.getElementById('mobile-menu-close');
+
+        const open = () => {
+          overlay?.classList.add('open');
+          overlay?.setAttribute('aria-hidden', 'false');
+          openBtn?.setAttribute('aria-expanded', 'true');
+          lockPageScroll();
+        };
+        const close = () => {
+          overlay?.classList.remove('open');
+          overlay?.setAttribute('aria-hidden', 'true');
+          openBtn?.setAttribute('aria-expanded', 'false');
+          unlockPageScroll();
+        };
+
+        openBtn?.addEventListener('click', open);
+        closeBtn?.addEventListener('click', close);
+        overlay?.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+        overlay?.querySelectorAll('.mobile-link').forEach((link) => link.addEventListener('click', close));
+      }
+
+      function initStudioForm() {
+        const form = document.getElementById('studio-contact-form');
+        const successBox = document.getElementById('form-success');
+        const resetBtn = document.getElementById('reset-contact-btn');
+        if (!form || !successBox) return;
+
+        function setError(inputId, errId, msg) {
+          const input = document.getElementById(inputId);
+          const err = document.getElementById(errId);
+          if (!input || !err) return;
+          err.textContent = msg || '';
+          err.classList.toggle('hidden', !msg);
+          input.classList.toggle('has-error', Boolean(msg));
+        }
+
+        ['first-name', 'last-name', 'email', 'project-type'].forEach((id) => {
+          const el = document.getElementById(id);
+          el?.addEventListener('input', () => setError(id, `err-${id}`, ''));
+          el?.addEventListener('change', () => setError(id, `err-${id}`, ''));
+        });
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          let valid = true;
+          const firstName = document.getElementById('first-name').value.trim();
+          const lastName = document.getElementById('last-name').value.trim();
+          const email = document.getElementById('email').value.trim();
+          const projectType = document.getElementById('project-type').value;
+
+          if (!firstName) { setError('first-name', 'err-first-name', 'First name is required.'); valid = false; }
+          if (!lastName) { setError('last-name', 'err-last-name', 'Last name is required.'); valid = false; }
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('email', 'err-email', 'Please enter a valid email address.'); valid = false; }
+          if (!projectType) { setError('project-type', 'err-project-type', 'Please select a project discipline.'); valid = false; }
+          if (!valid) return;
+
+          document.getElementById('success-name').textContent = firstName;
+          document.getElementById('success-type').textContent = projectType.toLowerCase();
+          form.classList.add('hidden');
+          successBox.classList.remove('hidden');
+          renderIcons();
+        });
+
+        resetBtn?.addEventListener('click', () => {
+          form.reset();
+          successBox.classList.add('hidden');
+          form.classList.remove('hidden');
+        });
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast-banner');
+        const toastText = document.getElementById('toast-text');
+        if (!toast || !toastText) return;
+        toastText.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+        setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2800);
+      }
+
+      function initCopyAddress() {
+        const btn = document.getElementById('copy-address-btn');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const text = btn.getAttribute('data-copy') || '655 E 300 S, Provo, UT 84606';
+          try {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Address copied: ' + text);
+          } catch (err) {
+            showToast(text);
+          }
+        });
+      }
+
+      function runSelfCheck() {
+        console.assert(tailwind.config.theme.extend.colors.jlr.green === '#006838', 'JLR Green token mismatch');
+        console.assert(tailwind.config.theme.extend.colors.jlr.light === '#009444', 'JLR Light Green token mismatch');
+        console.assert(tailwind.config.theme.extend.colors.jlr.midnight === '#3F4962', 'Midnight Blue RGB token mismatch');
+        console.assert(document.querySelectorAll('#hero-departments .dept-bar').length === 4, 'Expected 4 hero department bars');
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        renderIcons();
+        initSmoothScrollAndMotion();
+        initNavbar();
+        initHeroDepartments();
+        initPreviewSwitcher();
+        initMobileMenu();
+        initStudioForm();
+        initCopyAddress();
+        runSelfCheck();
+
+        document.querySelectorAll('[data-open-drawer]').forEach((btn) => {
+          btn.addEventListener('click', () => openDisciplineDrawer(btn.getAttribute('data-open-drawer')));
+        });
+        drawerOverlay?.addEventListener('click', (e) => { if (e.target === drawerOverlay) closeDisciplineDrawer(); });
+
+        document.querySelectorAll('[data-open-portfolio]').forEach((el) => {
+          el.addEventListener('click', (e) => { e.preventDefault(); openPortfolioModal(); });
+        });
+        document.querySelectorAll('[data-open-awards]').forEach((el) => {
+          el.addEventListener('click', (e) => { e.preventDefault(); openAwardsModal(); });
+        });
+        modalCloseBtn?.addEventListener('click', closeModal);
+        modalOverlay?.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { closeDisciplineDrawer(); closeModal(); }
+        });
+
+        document.getElementById('back-to-top')?.addEventListener('click', () => {
+          if (lenisInstance) lenisInstance.scrollTo(0);
+          else window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
